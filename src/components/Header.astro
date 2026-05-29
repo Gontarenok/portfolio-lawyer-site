@@ -1,0 +1,142 @@
+---
+import { navItems, site } from '../data/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const isHome = currentPath === '/';
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header
+  id="site-header"
+  data-is-home={isHome}
+  class:list={[
+    'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+    isHome ? 'bg-transparent' : 'bg-navy-900/95 shadow-lg backdrop-blur-md',
+  ]}
+>
+  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+    <a href="/" class="group flex flex-col">
+      <span class="font-serif text-lg font-semibold text-white transition-colors group-hover:text-gold-400 sm:text-xl">
+        {site.name}
+      </span>
+      <span class="hidden text-xs text-white/70 sm:block">
+        Семейное и наследственное право
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Основная навигация">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'rounded-md px-4 py-2 text-sm font-medium transition-colors',
+              isActive(item.href)
+                ? 'bg-gold-500/20 text-gold-400'
+                : 'text-white/90 hover:bg-white/10 hover:text-white',
+            ]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <a
+      href="/contacts"
+      class="hidden rounded-md bg-gold-500 px-4 py-2 text-sm font-semibold text-navy-900 transition-colors hover:bg-gold-400 md:inline-block"
+    >
+      Консультация
+    </a>
+
+    <button
+      id="mobile-menu-btn"
+      type="button"
+      class="inline-flex items-center justify-center rounded-md p-2 text-white hover:bg-white/10 md:hidden"
+      aria-label="Открыть меню"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </div>
+
+  <nav
+    id="mobile-menu"
+    class="hidden border-t border-white/10 bg-navy-900/95 px-4 py-4 backdrop-blur-md md:hidden"
+    aria-label="Мобильная навигация"
+  >
+    <div class="flex flex-col gap-1">
+      {
+        navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'rounded-md px-4 py-3 text-sm font-medium transition-colors',
+              isActive(item.href)
+                ? 'bg-gold-500/20 text-gold-400'
+                : 'text-white/90 hover:bg-white/10',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+      <a
+        href="/contacts"
+        class="mt-2 rounded-md bg-gold-500 px-4 py-3 text-center text-sm font-semibold text-navy-900"
+      >
+        Записаться на консультацию
+      </a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  const header = document.getElementById('site-header');
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const isHome = header?.dataset.isHome === 'true';
+
+  const scrolledClasses = ['bg-navy-900/95', 'shadow-lg', 'backdrop-blur-md'];
+  const transparentClasses = ['bg-transparent'];
+
+  function updateHeader() {
+    if (!header || !isHome) return;
+    const scrolled = window.scrollY > 40;
+    header.classList.remove(...(scrolled ? transparentClasses : scrolledClasses));
+    header.classList.add(...(scrolled ? scrolledClasses : transparentClasses));
+  }
+
+  updateHeader();
+  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  menuBtn?.addEventListener('click', () => {
+    const isOpen = mobileMenu?.classList.toggle('hidden') === false;
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  mobileMenu?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => {
+      mobileMenu.classList.add('hidden');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+    });
+  });
+</script>
+
+<style>
+  #site-header.bg-transparent .group span:first-child {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+</style>

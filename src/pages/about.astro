@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const education = [
+  {
+    year: '2010',
+    title: 'Московский государственный юридический университет',
+    detail: 'Специалитет «Юриспруденция», красный диплом',
+  },
+  {
+    year: '2012',
+    title: 'Аспирантура МГЮА',
+    detail: 'Гражданское право, семейное право',
+  },
+];
+
+const experience = [
+  {
+    period: '2012–2018',
+    title: 'Юрист в юридической фирме «Правовой альянс»',
+    detail: 'Семейные и наследственные споры, досудебное урегулирование',
+  },
+  {
+    period: '2018–2022',
+    title: 'Старший юрист, партнёр',
+    detail: 'Руководство практикой семейного права, обучение молодых специалистов',
+  },
+  {
+    period: '2022 — н.в.',
+    title: 'Частная практика',
+    detail: 'Самостоятельное ведение дел, индивидуальный подход к каждому клиенту',
+  },
+];
+
+const reviews = [
+  {
+    name: 'Елена К.',
+    text: 'Анна помогла мне пройти через сложный развод и раздел имущества. Всё объясняла доступно, всегда была на связи. Результат превзошёл ожидания.',
+    case: 'Семейное право',
+  },
+  {
+    name: 'Дмитрий С.',
+    text: 'Обратился по наследственному спору с родственниками. Анна грамотно выстроила стратегию, и мы решили вопрос без длительного суда.',
+    case: 'Наследственное право',
+  },
+  {
+    name: 'Марина В.',
+    text: 'Профессионал с большой буквы. Чувствуется глубокое знание закона и умение находить общий язык даже в конфликтных ситуациях.',
+    case: 'Споры по недвижимости',
+  },
+];
+---
+
+<BaseLayout
+  title="Обо мне"
+  description="Биография юриста Анны Петровой: образование, опыт работы, отзывы клиентов."
+>
+  <section class="bg-navy-900 pt-32 pb-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <p class="text-sm font-semibold uppercase tracking-widest text-gold-400">Биография</p>
+      <h1 class="mt-2 font-serif text-4xl font-bold text-white sm:text-5xl">Обо мне</h1>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-12 lg:grid-cols-[1fr_2fr]">
+        <div class="mx-auto w-full max-w-sm lg:mx-0">
+          <div class="aspect-[3/4] overflow-hidden rounded-lg bg-navy-800 shadow-xl">
+            <div class="flex h-full flex-col items-center justify-center bg-gradient-to-br from-navy-700 to-navy-900 p-8 text-center">
+              <div class="mb-4 flex h-28 w-28 items-center justify-center rounded-full border-2 border-gold-400/50 bg-navy-800">
+                <svg class="h-14 w-14 text-gold-400/70" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <p class="font-serif text-xl text-white">Анна Петрова</p>
+              <p class="mt-1 text-sm text-white/60">Фото-плейсхолдер</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="font-serif text-2xl font-semibold text-navy-900">Краткая биография</h2>
+          <div class="mt-4 space-y-4 leading-relaxed text-navy-600/90">
+            <p>
+              Я — частный юрист с более чем 12-летним опытом в области семейного
+              и наследственного права. Специализируюсь на делах, где важны не только
+              правовые нормы, но и человеческие отношения.
+            </p>
+            <p>
+              За годы практики я сопровождала сотни дел: от согласованных разводов
+              до сложных наследственных споров с многомиллионной массой. Верю, что
+              хороший юрист должен быть не только экспертом в законе, но и надёжным
+              партнёром для клиента.
+            </p>
+            <p>
+              Регулярно повышаю квалификацию, участвую в профессиональных конференциях
+              и публикую статьи по актуальным вопросам семейного и наследственного права.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-2xl font-semibold text-navy-900">Образование</h2>
+      <div class="mt-8 space-y-6">
+        {
+          education.map((item) => (
+            <div class="flex gap-6 border-l-2 border-gold-400 pl-6">
+              <span class="shrink-0 font-serif text-lg font-semibold text-gold-600">{item.year}</span>
+              <div>
+                <p class="font-medium text-navy-900">{item.title}</p>
+                <p class="mt-1 text-sm text-navy-600/80">{item.detail}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-2xl font-semibold text-navy-900">Опыт работы</h2>
+      <div class="mt-8 space-y-6">
+        {
+          experience.map((item) => (
+            <div class="rounded-lg border border-cream-dark bg-white p-6 shadow-sm">
+              <p class="text-sm font-semibold text-gold-600">{item.period}</p>
+              <p class="mt-1 font-medium text-navy-900">{item.title}</p>
+              <p class="mt-2 text-sm text-navy-600/80">{item.detail}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-navy-900 py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <h2 class="font-serif text-2xl font-semibold text-white">Отзывы клиентов</h2>
+      <p class="mt-2 text-sm text-white/50">
+        Отзывы приведены в качестве примера. Реальные имена изменены.
+      </p>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          reviews.map((review) => (
+            <blockquote class="rounded-lg border border-white/10 bg-navy-800/50 p-6">
+              <p class="text-sm leading-relaxed text-white/80">&ldquo;{review.text}&rdquo;</p>
+              <footer class="mt-4 border-t border-white/10 pt-4">
+                <p class="font-medium text-gold-400">{review.name}</p>
+                <p class="text-xs text-white/50">{review.case}</p>
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>

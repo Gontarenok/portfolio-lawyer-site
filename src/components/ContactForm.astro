@@ -1,0 +1,168 @@
+<div id="toast-container" class="pointer-events-none fixed bottom-6 right-6 z-[100] flex flex-col gap-3" aria-live="polite"></div>
+
+<form id="contact-form" class="space-y-5" novalidate>
+  <div>
+    <label for="name" class="mb-1.5 block text-sm font-medium text-navy-800">Имя *</label>
+    <input
+      type="text"
+      id="name"
+      name="name"
+      autocomplete="name"
+      class="w-full rounded-md border border-cream-dark bg-white px-4 py-3 text-navy-900 transition-colors focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20"
+      placeholder="Иван Иванов"
+    />
+    <p class="mt-1 hidden text-sm text-red-600" data-error="name"></p>
+  </div>
+
+  <div>
+    <label for="phone" class="mb-1.5 block text-sm font-medium text-navy-800">Телефон *</label>
+    <input
+      type="tel"
+      id="phone"
+      name="phone"
+      autocomplete="tel"
+      class="w-full rounded-md border border-cream-dark bg-white px-4 py-3 text-navy-900 transition-colors focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20"
+      placeholder="+7 (999) 123-45-67"
+    />
+    <p class="mt-1 hidden text-sm text-red-600" data-error="phone"></p>
+  </div>
+
+  <div>
+    <label for="subject" class="mb-1.5 block text-sm font-medium text-navy-800">Тема *</label>
+    <input
+      type="text"
+      id="subject"
+      name="subject"
+      class="w-full rounded-md border border-cream-dark bg-white px-4 py-3 text-navy-900 transition-colors focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20"
+      placeholder="Консультация по семейному праву"
+    />
+    <p class="mt-1 hidden text-sm text-red-600" data-error="subject"></p>
+  </div>
+
+  <div>
+    <label for="message" class="mb-1.5 block text-sm font-medium text-navy-800">Сообщение *</label>
+    <textarea
+      id="message"
+      name="message"
+      rows="5"
+      class="w-full resize-y rounded-md border border-cream-dark bg-white px-4 py-3 text-navy-900 transition-colors focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20"
+      placeholder="Опишите вашу ситуацию..."
+    ></textarea>
+    <p class="mt-1 hidden text-sm text-red-600" data-error="message"></p>
+  </div>
+
+  <button
+    type="submit"
+    class="w-full rounded-md bg-gold-500 px-6 py-3.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-gold-400 focus:outline-none focus:ring-2 focus:ring-gold-500/40 sm:w-auto"
+  >
+    Отправить сообщение
+  </button>
+</form>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const toastContainer = document.getElementById('toast-container');
+
+  const phonePattern = /^(\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$/;
+
+  interface FieldRule {
+    required?: boolean;
+    minLength?: number;
+    pattern?: RegExp;
+    message: string;
+  }
+
+  const rules: Record<string, FieldRule> = {
+    name: { required: true, minLength: 2, message: 'Введите имя (минимум 2 символа)' },
+    phone: { required: true, pattern: phonePattern, message: 'Введите корректный номер телефона' },
+    subject: { required: true, minLength: 3, message: 'Укажите тему обращения' },
+    message: { required: true, minLength: 10, message: 'Сообщение должно содержать минимум 10 символов' },
+  };
+
+  function showError(field: string, message: string) {
+    const input = form.querySelector(`#${field}`) as HTMLElement;
+    const errorEl = form.querySelector(`[data-error="${field}"]`) as HTMLElement;
+    input?.classList.add('border-red-400');
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+    }
+  }
+
+  function clearError(field: string) {
+    const input = form.querySelector(`#${field}`) as HTMLElement;
+    const errorEl = form.querySelector(`[data-error="${field}"]`) as HTMLElement;
+    input?.classList.remove('border-red-400');
+    errorEl?.classList.add('hidden');
+  }
+
+  function validateField(field: string, value: string): boolean {
+    const rule = rules[field];
+    if (!rule) return true;
+
+    if (rule.required && !value.trim()) {
+      showError(field, rule.message);
+      return false;
+    }
+    if (rule.minLength && value.trim().length < rule.minLength) {
+      showError(field, rule.message);
+      return false;
+    }
+    if (rule.pattern && !rule.pattern.test(value.trim())) {
+      showError(field, rule.message);
+      return false;
+    }
+
+    clearError(field);
+    return true;
+  }
+
+  function showToast(message: string, type: 'success' | 'error' = 'success') {
+    if (!toastContainer) return;
+
+    const toast = document.createElement('div');
+    toast.className = [
+      'pointer-events-auto rounded-lg px-5 py-4 text-sm font-medium shadow-lg transition-all duration-300',
+      'translate-y-2 opacity-0',
+      type === 'success' ? 'bg-navy-900 text-white' : 'bg-red-700 text-white',
+    ].join(' ');
+    toast.textContent = message;
+    toastContainer.appendChild(toast);
+
+    requestAnimationFrame(() => {
+      toast.classList.remove('translate-y-2', 'opacity-0');
+    });
+
+    setTimeout(() => {
+      toast.classList.add('translate-y-2', 'opacity-0');
+      setTimeout(() => toast.remove(), 300);
+    }, 4000);
+  }
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(form);
+    let valid = true;
+
+    for (const field of Object.keys(rules)) {
+      const value = (formData.get(field) as string) ?? '';
+      if (!validateField(field, value)) valid = false;
+    }
+
+    if (!valid) {
+      showToast('Пожалуйста, исправьте ошибки в форме', 'error');
+      return;
+    }
+
+    form.reset();
+    showToast('Спасибо! Ваше сообщение отправлено. Мы свяжемся с вами в ближайшее время.');
+  });
+
+  form?.querySelectorAll('input, textarea').forEach((input) => {
+    input.addEventListener('blur', () => {
+      const field = (input as HTMLInputElement).name;
+      validateField(field, (input as HTMLInputElement).value);
+    });
+  });
+</script>

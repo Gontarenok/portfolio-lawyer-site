@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const services = await getCollection('services');
+  return services.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+const { service } = Astro.props;
+const { Content } = await service.render();
+---
+
+<BaseLayout
+  title={service.data.title}
+  description={service.data.shortDescription}
+  canonical={`https://anna-petrova-lawyer.ru/services/${service.slug}`}
+>
+  <section class="bg-navy-900 pt-32 pb-12">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <a
+        href="/services"
+        class="mb-6 inline-flex items-center gap-1 text-sm text-gold-400 hover:text-gold-300"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Все услуги
+      </a>
+      <span class="inline-block rounded-full bg-gold-500/20 px-3 py-1 text-xs font-medium uppercase tracking-wide text-gold-400">
+        {service.data.category}
+      </span>
+      <h1 class="mt-4 font-serif text-4xl font-bold text-white sm:text-5xl">
+        {service.data.title}
+      </h1>
+      <p class="mt-4 text-lg text-white/70">{service.data.shortDescription}</p>
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <article class="prose prose-navy max-w-none prose-headings:font-serif prose-headings:text-navy-900 prose-p:text-navy-600/90 prose-li:text-navy-600/90 prose-strong:text-navy-800">
+        <Content />
+      </article>
+
+      <div class="mt-12 rounded-lg border border-cream-dark bg-white p-8 text-center shadow-sm">
+        <h2 class="font-serif text-2xl font-semibold text-navy-900">
+          Нужна консультация по этому вопросу?
+        </h2>
+        <p class="mt-2 text-navy-600/80">
+          Свяжитесь со мной для обсуждения вашей ситуации
+        </p>
+        <a
+          href="/contacts"
+          class="mt-6 inline-flex items-center justify-center rounded-md bg-gold-500 px-8 py-3 text-sm font-semibold text-navy-900 transition-colors hover:bg-gold-400"
+        >
+          Записаться на консультацию
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .prose-navy h2 {
+    margin-top: 2rem;
+    font-size: 1.5rem;
+  }
+
+  .prose-navy h3 {
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+  }
+
+  .prose-navy ul {
+    list-style-type: disc;
+    padding-left: 1.5rem;
+  }
+
+  .prose-navy li {
+    margin-top: 0.5rem;
+  }
+
+  .prose-navy p {
+    margin-top: 1rem;
+    line-height: 1.75;
+  }
+</style>

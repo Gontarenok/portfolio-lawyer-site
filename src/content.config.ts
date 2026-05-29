@@ -1,0 +1,19 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const services = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/services' }),
+  schema: z.object({
+    title: z.string(),
+    shortDescription: z.string(),
+    order: z.number(),
+    category: z.enum([
+      'Family Law',
+      'Inheritance Law',
+      'Corporate Disputes',
+      'Real Estate Disputes',
+    ]),
+  }),
+});
+
+export const collections = { services };
