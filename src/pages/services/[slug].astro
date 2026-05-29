@@ -1,23 +1,23 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
   return services.map((service) => ({
-    params: { slug: service.slug },
+    params: { slug: service.id },
     props: { service },
   }));
 }
 
 const { service } = Astro.props;
-const { Content } = await service.render();
+const { Content } = await render(service);
 ---
 
 <BaseLayout
   title={service.data.title}
   description={service.data.shortDescription}
-  canonical={`https://anna-petrova-lawyer.ru/services/${service.slug}`}
+  canonical={`https://anna-petrova-lawyer.ru/services/${service.id}`}
 >
   <section class="bg-navy-900 pt-32 pb-12">
     <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">

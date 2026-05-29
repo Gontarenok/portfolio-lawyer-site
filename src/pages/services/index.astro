@@ -53,7 +53,7 @@ const categoryLabels: Record<(typeof categories)[number], string> = {
                   <ServiceCard
                     title={service.data.title}
                     description={service.data.shortDescription}
-                    href={`/services/${service.slug}`}
+                    href={`/services/${service.id}`}
                     category={service.data.category}
                   />
                 ))}
